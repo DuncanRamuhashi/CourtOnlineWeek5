@@ -1,9 +1,11 @@
-@model CourtOnlineWeek5.Models.Charge
+@model CourtOnlineWeek5.DTOs.ChargeDTO.CreateChargeDto
 
 @{
     ViewData["Title"] = "Add Charge";
+
     var courtCase = ViewBag.CourtCase as CourtOnlineWeek5.Models.CourtCase;
 }
+
 
 <div class="mb-4">
     <a asp-controller="CourtCases"

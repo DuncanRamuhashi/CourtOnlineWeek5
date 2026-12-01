@@ -5,15 +5,13 @@ using CourtOnlineWeek5.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using System.Linq;
 
 namespace CourtOnlineWeek5.Controllers
 {
     public class OriginalCasesController : Controller
     {
         private CourtCaseDatabaseContext Database =>
-            HttpContext.RequestServices
-                .GetRequiredService<CourtCaseDatabaseContext>();
+            HttpContext.RequestServices.GetRequiredService<CourtCaseDatabaseContext>();
 
         // GET: OriginalCases
         public async Task<IActionResult> Index()
@@ -21,12 +19,12 @@ namespace CourtOnlineWeek5.Controllers
             return await ErrorHandler.ExecuteAsync(async () =>
             {
                 ViewBag.OriginalCases = await Database.OriginalCases
-    .OrderByDescending(c => c.Date)
-    .ToListAsync();
+                    .AsNoTracking()
+                    .OrderByDescending(c => c.Date)
+                    .ToListAsync();
 
                 return View();
             });
-
         }
 
         // GET: OriginalCases/Details/5
@@ -34,20 +32,19 @@ namespace CourtOnlineWeek5.Controllers
         {
             return await ErrorHandler.ExecuteAsync(async () =>
             {
-
                 ViewBag.OriginalCase = await Database.OriginalCases
-    .Include(c => c.CourtCases)
-        .ThenInclude(cc => cc.Court)
-    .Include(c => c.CourtCases)
-        .ThenInclude(cc => cc.Judge)
-    .FirstOrDefaultAsync(c => c.Id == id);
+                    .AsNoTracking()
+                    .Include(c => c.CourtCases)
+                        .ThenInclude(cc => cc.Court)
+                    .Include(c => c.CourtCases)
+                        .ThenInclude(cc => cc.Judge)
+                    .FirstOrDefaultAsync(c => c.Id == id);
 
                 if (ViewBag.OriginalCase == null)
                     return NotFound();
 
                 return View();
             });
-
         }
 
         // GET: OriginalCases/Create
@@ -77,13 +74,13 @@ namespace CourtOnlineWeek5.Controllers
                 }
 
                 Database.OriginalCases.Add(originalCase);
+
                 await Database.SaveChangesAsync();
 
                 TempData["Success"] = "Original case registered successfully.";
 
                 return RedirectToAction(nameof(Index));
             });
-
         }
 
         // GET: OriginalCases/Edit/5
@@ -98,7 +95,6 @@ namespace CourtOnlineWeek5.Controllers
 
                 return View(originalCase);
             });
-
         }
 
         // POST: OriginalCases/Edit/5
@@ -106,10 +102,8 @@ namespace CourtOnlineWeek5.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, OriginalCase originalCase)
         {
-
             return await ErrorHandler.ExecuteAsync(async () =>
             {
-
                 if (id != originalCase.Id)
                     return BadRequest();
 
@@ -122,7 +116,8 @@ namespace CourtOnlineWeek5.Controllers
                     return NotFound();
 
                 if (await Database.OriginalCases.AnyAsync(
-                    c => c.CaseNumber == originalCase.CaseNumber && c.Id != id))
+                    c => c.CaseNumber == originalCase.CaseNumber &&
+                         c.Id != id))
                 {
                     ModelState.AddModelError(
                         "CaseNumber",
@@ -145,25 +140,23 @@ namespace CourtOnlineWeek5.Controllers
 
                 return RedirectToAction(nameof(Index));
             });
-
         }
 
         // GET: OriginalCases/Delete/5
         public async Task<IActionResult> Delete(int id)
         {
-
             return await ErrorHandler.ExecuteAsync(async () =>
             {
                 ViewBag.OriginalCase = await Database.OriginalCases
-    .Include(c => c.CourtCases)
-    .FirstOrDefaultAsync(c => c.Id == id);
+                    .AsNoTracking()
+                    .Include(c => c.CourtCases)
+                    .FirstOrDefaultAsync(c => c.Id == id);
 
                 if (ViewBag.OriginalCase == null)
                     return NotFound();
 
                 return View();
             });
-
         }
 
         // POST: OriginalCases/Delete/5
@@ -171,12 +164,11 @@ namespace CourtOnlineWeek5.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-
             return await ErrorHandler.ExecuteAsync(async () =>
             {
                 var originalCase = await Database.OriginalCases
-    .Include(c => c.CourtCases)
-    .FirstOrDefaultAsync(c => c.Id == id);
+                    .Include(c => c.CourtCases)
+                    .FirstOrDefaultAsync(c => c.Id == id);
 
                 if (originalCase == null)
                     return NotFound();
@@ -197,7 +189,6 @@ namespace CourtOnlineWeek5.Controllers
 
                 return RedirectToAction(nameof(Index));
             });
-
         }
     }
 }

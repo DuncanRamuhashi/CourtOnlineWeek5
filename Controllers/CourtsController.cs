@@ -1,3 +1,4 @@
+
 using CourtOnlineWeek5.Data;
 using CourtOnlineWeek5.Generic;
 using CourtOnlineWeek5.Models;
@@ -10,82 +11,92 @@ namespace CourtOnlineWeek5.Controllers
     public class CourtsController : Controller
     {
         private CourtCaseDatabaseContext Database =>
-            HttpContext.RequestServices.GetRequiredService<CourtCaseDatabaseContext>();
+            HttpContext.RequestServices
+                .GetRequiredService<CourtCaseDatabaseContext>();
 
+        // GET: Courts
         public async Task<IActionResult> Index()
         {
             return await ErrorHandler.ExecuteAsync(async () =>
             {
-
                 ViewBag.Courts = await Database.Courts
-    .AsNoTracking()
-    .OrderBy(c => c.Name)
-    .ToListAsync();
+                    .AsNoTracking()
+                    .OrderBy(c => c.Name)
+                    .ToListAsync();
+
                 return View();
             });
-
         }
 
+        // GET: Courts/Details/5
         public async Task<IActionResult> Details(int id)
         {
             return await ErrorHandler.ExecuteAsync(async () =>
             {
                 ViewBag.Court = await Database.Courts
-    .Include(c => c.Judges)
-    .Include(c => c.CourtCases)
-    .FirstOrDefaultAsync(c => c.Id == id);
+                    .AsNoTracking()
+                    .Include(c => c.Judges)
+                    .Include(c => c.CourtCases)
+                    .FirstOrDefaultAsync(c => c.Id == id);
 
                 if (ViewBag.Court == null)
                     return NotFound();
 
                 return View();
             });
-
         }
 
+        // GET: Courts/Create
         public IActionResult Create()
         {
             return View();
         }
 
+        // POST: Courts/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Court court)
         {
             return await ErrorHandler.ExecuteAsync(async () =>
             {
-
                 if (ModelState.IsValid)
                 {
                     court.CreatedAt = DateTime.UtcNow;
+
                     Database.Courts.Add(court);
+
                     await Database.SaveChangesAsync();
-                    TempData["Success"] = "Court created successfully.";
+
+                    TempData["Success"] =
+                        "Court created successfully.";
+
                     return RedirectToAction(nameof(Index));
                 }
+
                 return View(court);
             });
-
         }
 
+        // GET: Courts/Edit/5
         public async Task<IActionResult> Edit(int id)
         {
             return await ErrorHandler.ExecuteAsync(async () =>
             {
+                var court = await Database.Courts
+                    .FindAsync(id);
 
-                var court = await Database.Courts.FindAsync(id);
                 if (court == null)
                     return NotFound();
+
                 return View(court);
             });
-
         }
 
+        // POST: Courts/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Court court)
         {
-
             return await ErrorHandler.ExecuteAsync(async () =>
             {
                 if (id != court.Id)
@@ -93,7 +104,9 @@ namespace CourtOnlineWeek5.Controllers
 
                 if (ModelState.IsValid)
                 {
-                    var existing = await Database.Courts.FindAsync(id);
+                    var existing = await Database.Courts
+                        .FindAsync(id);
+
                     if (existing == null)
                         return NotFound();
 
@@ -108,59 +121,70 @@ namespace CourtOnlineWeek5.Controllers
                     existing.IsActive = court.IsActive;
 
                     await Database.SaveChangesAsync();
-                    TempData["Success"] = "Court updated successfully.";
+
+                    TempData["Success"] =
+                        "Court updated successfully.";
+
                     return RedirectToAction(nameof(Index));
                 }
+
                 return View(court);
             });
-
         }
 
+        // GET: Courts/Delete/5
         public async Task<IActionResult> Delete(int id)
         {
             return await ErrorHandler.ExecuteAsync(async () =>
             {
-
                 ViewBag.Court = await Database.Courts
-    .Include(c => c.Judges)
-    .Include(c => c.CourtCases)
-    .FirstOrDefaultAsync(c => c.Id == id);
+                    .AsNoTracking()
+                    .Include(c => c.Judges)
+                    .Include(c => c.CourtCases)
+                    .FirstOrDefaultAsync(c => c.Id == id);
 
                 if (ViewBag.Court == null)
                     return NotFound();
 
                 return View();
             });
-
         }
 
-        [HttpPost, ActionName("Delete")]
+        // POST: Courts/Delete/5
+        [HttpPost]
+        [ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             return await ErrorHandler.ExecuteAsync(async () =>
             {
-
                 var court = await Database.Courts
-             .Include(c => c.Judges)
-             .Include(c => c.CourtCases)
-             .FirstOrDefaultAsync(c => c.Id == id);
+                    .Include(c => c.Judges)
+                    .Include(c => c.CourtCases)
+                    .FirstOrDefaultAsync(c => c.Id == id);
 
                 if (court == null)
                     return NotFound();
 
-                if (court.Judges.Any() || court.CourtCases.Any())
+                // Prevent deletion when relationships exist.
+                if (court.Judges.Any() ||
+                    court.CourtCases.Any())
                 {
-                    TempData["Error"] = "Cannot delete a court that has assigned judges or court cases. Deactivate it instead.";
+                    TempData["Error"] =
+                        "Cannot delete a court that has assigned judges or court cases. Deactivate it instead.";
+
                     return RedirectToAction(nameof(Index));
                 }
 
                 Database.Courts.Remove(court);
+
                 await Database.SaveChangesAsync();
-                TempData["Success"] = "Court deleted successfully.";
+
+                TempData["Success"] =
+                    "Court deleted successfully.";
+
                 return RedirectToAction(nameof(Index));
             });
-
         }
     }
 }

@@ -1,3 +1,4 @@
+
 using CourtOnlineWeek5.Data;
 using CourtOnlineWeek5.Generic;
 using CourtOnlineWeek5.Models;
@@ -12,49 +13,53 @@ namespace CourtOnlineWeek5.Controllers
         private CourtCaseDatabaseContext Database =>
             HttpContext.RequestServices.GetRequiredService<CourtCaseDatabaseContext>();
 
+        // GET: Defendants
         public async Task<IActionResult> Index()
         {
-
             return await ErrorHandler.ExecuteAsync(async () =>
             {
                 ViewBag.Defendants = await Database.Defendants
-    .AsNoTracking()
-    .OrderBy(d => d.Name)
-    .ToListAsync();
+                    .AsNoTracking()
+                    .OrderBy(d => d.Name)
+                    .ToListAsync();
+
                 return View();
             });
-
         }
 
+        // GET: Defendants/Details/{id}
         public async Task<IActionResult> Details(string id)
         {
             return await ErrorHandler.ExecuteAsync(async () =>
             {
+                if (string.IsNullOrWhiteSpace(id))
+                    return BadRequest();
+
                 ViewBag.Defendant = await Database.Defendants
-    .Include(d => d.CourtCaseDefendants)
-        .ThenInclude(cd => cd.CourtCase)
-            .ThenInclude(cc => cc.OriginalCase)
-    .FirstOrDefaultAsync(d => d.Id == id);
+                    .AsNoTracking()
+                    .Include(d => d.CourtCaseDefendants)
+                        .ThenInclude(cd => cd.CourtCase)
+                            .ThenInclude(cc => cc.OriginalCase)
+                    .FirstOrDefaultAsync(d => d.Id == id);
 
                 if (ViewBag.Defendant == null)
                     return NotFound();
 
                 return View();
             });
-
-
         }
 
+        // GET: Defendants/Create
         public IActionResult Create()
         {
             return View();
         }
 
+        // POST: Defendants/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Defendant defendant)
         {
-
             return await ErrorHandler.ExecuteAsync(async () =>
             {
                 if (await Database.Defendants.AnyAsync(d => d.Id == defendant.Id))
@@ -65,27 +70,36 @@ namespace CourtOnlineWeek5.Controllers
                 if (ModelState.IsValid)
                 {
                     Database.Defendants.Add(defendant);
+
                     await Database.SaveChangesAsync();
+
                     TempData["Success"] = "Defendant registered successfully.";
+
                     return RedirectToAction(nameof(Index));
                 }
+
                 return View(defendant);
             });
-
         }
 
+        // GET: Defendants/Edit/{id}
         public async Task<IActionResult> Edit(string id)
         {
             return await ErrorHandler.ExecuteAsync(async () =>
             {
+                if (string.IsNullOrWhiteSpace(id))
+                    return BadRequest();
+
                 var defendant = await Database.Defendants.FindAsync(id);
+
                 if (defendant == null)
                     return NotFound();
+
                 return View(defendant);
             });
-
         }
 
+        // POST: Defendants/Edit/{id}
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(string id, Defendant defendant)
@@ -98,6 +112,7 @@ namespace CourtOnlineWeek5.Controllers
                 if (ModelState.IsValid)
                 {
                     var existing = await Database.Defendants.FindAsync(id);
+
                     if (existing == null)
                         return NotFound();
 
@@ -111,57 +126,66 @@ namespace CourtOnlineWeek5.Controllers
                     existing.IsInCustody = defendant.IsInCustody;
 
                     await Database.SaveChangesAsync();
+
                     TempData["Success"] = "Defendant updated successfully.";
+
                     return RedirectToAction(nameof(Index));
                 }
+
                 return View(defendant);
             });
-
         }
 
+        // GET: Defendants/Delete/{id}
         public async Task<IActionResult> Delete(string id)
         {
             return await ErrorHandler.ExecuteAsync(async () =>
             {
+                if (string.IsNullOrWhiteSpace(id))
+                    return BadRequest();
+
                 ViewBag.Defendant = await Database.Defendants
-    .Include(d => d.CourtCaseDefendants)
-    .FirstOrDefaultAsync(d => d.Id == id);
+                    .AsNoTracking()
+                    .Include(d => d.CourtCaseDefendants)
+                    .FirstOrDefaultAsync(d => d.Id == id);
 
                 if (ViewBag.Defendant == null)
                     return NotFound();
 
                 return View();
             });
-
         }
 
+        // POST: Defendants/Delete/{id}
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(string id)
         {
-
             return await ErrorHandler.ExecuteAsync(async () =>
             {
-
                 var defendant = await Database.Defendants
-    .Include(d => d.CourtCaseDefendants)
-    .FirstOrDefaultAsync(d => d.Id == id);
+                    .Include(d => d.CourtCaseDefendants)
+                    .FirstOrDefaultAsync(d => d.Id == id);
 
                 if (defendant == null)
                     return NotFound();
 
                 if (defendant.CourtCaseDefendants.Any())
                 {
-                    TempData["Error"] = "Cannot delete a defendant who is assigned to court cases. Remove assignments first.";
+                    TempData["Error"] =
+                        "Cannot delete a defendant who is assigned to court cases. Remove assignments first.";
+
                     return RedirectToAction(nameof(Index));
                 }
 
                 Database.Defendants.Remove(defendant);
+
                 await Database.SaveChangesAsync();
+
                 TempData["Success"] = "Defendant deleted successfully.";
+
                 return RedirectToAction(nameof(Index));
             });
-
         }
     }
 }
