@@ -12,9 +12,16 @@ namespace CourtOnlineWeek5.Generic
             }
             catch (Exception ex)
             {
-                
-                Console.WriteLine($"Error occurred: {ex.Message}");
-                return new ObjectResult("An error occurred while processing your request.")
+                logger?.LogError(ex, "An error occurred while processing a request.");
+
+                var isDevelopment = string.Equals(
+                    Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+                    Environments.Development,
+                    StringComparison.OrdinalIgnoreCase);
+
+                return new ObjectResult(isDevelopment
+                    ? $"An error occurred while processing your request.\n\n{ex}"
+                    : "An error occurred while processing your request.")
                 {
                     StatusCode = StatusCodes.Status500InternalServerError
                 };
