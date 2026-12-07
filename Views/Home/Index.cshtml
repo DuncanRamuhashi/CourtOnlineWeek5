@@ -1,4 +1,5 @@
-﻿
+@model DashboardDto
+
 @{
     ViewData["Title"] = "Dashboard";
 }
@@ -15,26 +16,45 @@
     </div>
 </div>
 
-<!-- Statistics -->
+<!-- Dashboard Statistics -->
 <div class="row g-3 mb-4">
+
+    <!-- Total Original Cases -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body p-4">
+                <p class="text-muted mb-2 small fw-semibold">
+                    TOTAL ORIGINAL CASES
+                </p>
+
+                <h2 class="fw-bold text-dark mb-0">
+                    @Model.TotalOriginalCases
+                </h2>
+
+                <hr class="my-3">
+
+                <small class="text-muted">
+                    <i class="bi bi-folder me-1"></i>
+                    Registered original cases
+                </small>
+            </div>
+        </div>
+    </div>
 
     <!-- Total Court Cases -->
     <div class="col-md-4">
         <div class="card border-0 shadow-sm rounded-3 h-100">
             <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-2 small fw-semibold">
-                            TOTAL COURT CASES
-                        </p>
-                        <h2 class="fw-bold text-dark mb-0">
-                            @ViewBag.TotalCourtCases
-                        </h2>
-                    </div>
+                <p class="text-muted mb-2 small fw-semibold">
+                    TOTAL COURT CASES
+                </p>
 
-               
-                </div>
+                <h2 class="fw-bold text-dark mb-0">
+                    @Model.TotalCourtCases
+                </h2>
+
                 <hr class="my-3">
+
                 <small class="text-muted">
                     <i class="bi bi-folder2-open me-1"></i>
                     Registered court cases
@@ -43,22 +63,20 @@
         </div>
     </div>
 
-    <!-- Active Cases -->
+    <!-- Open Cases -->
     <div class="col-md-4">
         <div class="card border-0 shadow-sm rounded-3 h-100">
             <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-2 small fw-semibold">
-                            ACTIVE CASES
-                        </p>
-                        <h2 class="fw-bold text-dark mb-0">
-                            @ViewBag.OpenCases
-                        </h2>
-                    </div>
+                <p class="text-muted mb-2 small fw-semibold">
+                    OPEN CASES
+                </p>
 
-                </div>
+                <h2 class="fw-bold text-dark mb-0">
+                    @Model.OpenCases
+                </h2>
+
                 <hr class="my-3">
+
                 <small class="text-muted">
                     <i class="bi bi-clock me-1"></i>
                     Cases currently in progress
@@ -67,54 +85,51 @@
         </div>
     </div>
 
-
-
-    <!-- Total Judges -->
+    <!-- Total Defendants -->
     <div class="col-md-4">
         <div class="card border-0 shadow-sm rounded-3 h-100">
             <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-2 small fw-semibold">
-                            Number of Judges 
-                        </p>
-                        <h2 class="fw-bold text-dark mb-0">
-                            @ViewBag.TotalJudges
-                        </h2>
-                    </div>
+                <p class="text-muted mb-2 small fw-semibold">
+                    TOTAL DEFENDANTS
+                </p>
 
-                </div>
+                <h2 class="fw-bold text-dark mb-0">
+                    @Model.TotalDefendants
+                </h2>
+
                 <hr class="my-3">
+
                 <small class="text-muted">
-                    <i class="bi bi-journal-text me-1"></i>
-                    Recorded court Judges
+                    <i class="bi bi-people me-1"></i>
+                    Registered defendants
                 </small>
             </div>
         </div>
     </div>
-    <!-- Total Procecutors -->
+
+    <!-- Total Charges -->
     <div class="col-md-4">
         <div class="card border-0 shadow-sm rounded-3 h-100">
             <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-2 small fw-semibold">
-                            Number of Procecutors
-                        </p>
-                        <h2 class="fw-bold text-dark mb-0">
-                            @ViewBag.TotalProcecutors
-                        </h2>
-                    </div>
+                <p class="text-muted mb-2 small fw-semibold">
+                    TOTAL CHARGES
+                </p>
 
-                </div>
+                <h2 class="fw-bold text-dark mb-0">
+                    @Model.TotalCharges
+                </h2>
+
                 <hr class="my-3">
+
                 <small class="text-muted">
                     <i class="bi bi-journal-text me-1"></i>
-                    Recorded court Prosecutors
+                    Recorded court charges
                 </small>
             </div>
         </div>
     </div>
+
+
 </div>
 
 <!-- Dashboard Content -->
@@ -197,50 +212,46 @@
 
             <div class="card-body p-4">
 
-                <div class="d-flex align-items-start mb-4">
-         
-                    <div>
-                        <h6 class="fw-bold text-dark mb-1">Court Management</h6>
-                        <p class="text-muted small mb-0">
-                            Manage court information, locations and registered courts.
-                        </p>
-                    </div>
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-1">
+                        Court Management
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Manage court information, locations and registered courts.
+                    </p>
                 </div>
 
                 <hr>
 
-                <div class="d-flex align-items-start mb-4">
-    
-                    <div>
-                        <h6 class="fw-bold text-dark mb-1">Personnel Management</h6>
-                        <p class="text-muted small mb-0">
-                            Maintain judge, prosecutor and defendant records.
-                        </p>
-                    </div>
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-1">
+                        Personnel Management
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Maintain judge, prosecutor and defendant records.
+                    </p>
                 </div>
 
                 <hr>
 
-                <div class="d-flex align-items-start mb-4">
-             
-                    <div>
-                        <h6 class="fw-bold text-dark mb-1">Case Management</h6>
-                        <p class="text-muted small mb-0">
-                            Manage original cases, court cases and associated charges.
-                        </p>
-                    </div>
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-1">
+                        Case Management
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Manage original cases, court cases and associated charges.
+                    </p>
                 </div>
 
                 <hr>
 
-                <div class="d-flex align-items-start">
-
-                    <div>
-                        <h6 class="fw-bold text-dark mb-1">Centralised Records</h6>
-                        <p class="text-muted small mb-0">
-                            Access and maintain court management information in one place.
-                        </p>
-                    </div>
+                <div>
+                    <h6 class="fw-bold text-dark mb-1">
+                        Centralised Records
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Access and maintain court management information in one place.
+                    </p>
                 </div>
 
             </div>
@@ -256,3 +267,4 @@
     </div>
 
 </div>
+

@@ -1,11 +1,10 @@
 
-@model CourtOnlineWeek5.Models.CourtCase
+@model CourtOnlineWeek5.DTOs.CourtCaseDTO.UpdateCourtCaseDto
 
 @{
     ViewData["Title"] = "Edit Court Case";
 }
 
-<!-- Back Navigation -->
 <div class="mb-4">
     <a asp-action="Manage"
        asp-route-originalCaseId="@ViewBag.OriginalCaseId"
@@ -15,198 +14,216 @@
     </a>
 </div>
 
-<!-- Main Card -->
-<div class="card border-0 shadow rounded-3">
+<div class="card border-0 shadow-sm rounded-3">
 
-    <!-- Dark Header -->
     <div class="card-header bg-dark text-white p-4">
-        <div class="d-flex align-items-center">
-            <div class="me-3">
-                <i class="bi bi-pencil-square fs-2"></i>
-            </div>
-            <div>
-                <h4 class="mb-1 fw-bold">Edit Court Case</h4>
-                <small class="text-white-50">
-                    Update court case information and details
-                </small>
-            </div>
-        </div>
+        <h4 class="mb-1">Edit Court Case</h4>
+        <small class="text-white-50">
+            Update court case information
+        </small>
     </div>
 
     <div class="card-body p-4">
 
-        <form asp-action="Edit" method="post">
+        <form asp-action="Edit"
+              asp-route-id="@ViewBag.CourtCaseId"
+              method="post">
 
             @Html.AntiForgeryToken()
 
-            <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="OriginalCaseId" />
-
             <div asp-validation-summary="ModelOnly"
-                 class="alert alert-danger"
-                 role="alert"></div>
+                 class="text-danger mb-3"></div>
 
-            <!-- CASE INFORMATION -->
-            <div class="mb-4">
+            <h6 class="fw-bold text-secondary mb-3">
+                Case Information
+            </h6>
 
-                <h6 class="fw-bold text-dark text-uppercase border-bottom pb-3 mb-4">
-                    <i class="bi bi-folder2-open me-2"></i>
-                    Case Information
-                </h6>
+            <div class="row g-3 mb-4">
 
-                <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="CaseNumber"
+                           class="form-label fw-semibold">
+                        Case Number
+                    </label>
 
-                    <div class="col-md-6">
-                        <label asp-for="CaseNumber" class="form-label fw-semibold">
-                            Court Case Number
-                        </label>
-                        <input asp-for="CaseNumber" class="form-control"  readonly/>
-                        <span asp-validation-for="CaseNumber"
-                              class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="Status" class="form-label fw-semibold">
-                            Status
-                        </label>
-                        <select asp-for="Status" class="form-select">
-                            <option>Open</option>
-                            <option>Pending</option>
-                            <option>In Progress</option>
-                            <option>Adjourned</option>
-                            <option>Closed</option>
-                        </select>
-                        <span asp-validation-for="Status"
-                              class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label asp-for="CourtId" class="form-label fw-semibold">
-                            Court
-                        </label>
-                        <select asp-for="CourtId" class="form-select">
-                            <option value="">Select Court</option>
-                            @foreach (var court in ViewBag.Courts)
-                            {
-                                <option value="@court.Id">@court.Name</option>
-                            }
-                        </select>
-                        <span asp-validation-for="CourtId"
-                              class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label asp-for="JudgeId" class="form-label fw-semibold">
-                            Judge
-                        </label>
-                        <select asp-for="JudgeId" class="form-select">
-                            <option value="">Select Judge</option>
-                            @foreach (var judge in ViewBag.Judges)
-                            {
-                                <option value="@judge.Id">@judge.Name</option>
-                            }
-                        </select>
-                        <span asp-validation-for="JudgeId"
-                              class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label asp-for="ProsecutorId" class="form-label fw-semibold">
-                            Prosecutor
-                        </label>
-                        <select asp-for="ProsecutorId" class="form-select">
-                            <option value="">Select Prosecutor</option>
-                            @foreach (var prosecutor in ViewBag.Prosecutors)
-                            {
-                                <option value="@prosecutor.Id">@prosecutor.Name</option>
-                            }
-                        </select>
-                        <span asp-validation-for="ProsecutorId"
-                              class="text-danger small"></span>
-                    </div>
-
+                    <input asp-for="CaseNumber"
+                           class="form-control"
+                           readonly />
                 </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Status"
+                           class="form-label fw-semibold">
+                        Status
+                    </label>
+
+                    <select asp-for="Status" class="form-select">
+                        <option value="Open">Open</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Adjourned">Adjourned</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+
             </div>
 
+            <hr />
 
+            <h6 class="fw-bold text-secondary mb-3">
+                Court and Legal Representatives
+            </h6>
 
+            <div class="row g-3 mb-4">
 
-            <hr class="my-4" />
+                <div class="col-md-4">
+                    <label asp-for="CourtId"
+                           class="form-label fw-semibold">
+                        Court
+                    </label>
 
-            <!-- CASE OUTCOME -->
-            <div class="mb-4">
+                    <select asp-for="CourtId" class="form-select">
+                        <option value="">Select Court</option>
 
-                <h6 class="fw-bold text-dark text-uppercase border-bottom pb-3 mb-4">
-                    <i class="bi bi-clipboard-check me-2"></i>
-                    Case Outcome
-                </h6>
-
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-                        <label asp-for="Outcome" class="form-label fw-semibold">
-                            Outcome
-                        </label>
-                        <input asp-for="Outcome"
-                               class="form-control"
-                               placeholder="Guilty / Not Guilty / Settled / Withdrawn" />
-                        <span asp-validation-for="Outcome"
-                              class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-6">
-
-                        <div class="bg-light border rounded-3 p-3 h-100">
-
-                            <div class="form-check">
-                                <input asp-for="IsConfidential"
-                                       class="form-check-input" />
-
-                                <label asp-for="IsConfidential"
-                                       class="form-check-label fw-semibold">
-                                    <i class="bi bi-lock me-1"></i>
-                                    Confidential Case
-                                </label>
-                            </div>
-
-                            <small class="text-muted">
-                                Mark this case as confidential.
-                            </small>
-
-                        </div>
-                    </div>
-
-                    <div class="col-12">
-                        <label asp-for="Notes" class="form-label fw-semibold">
-                            Additional Notes
-                        </label>
-
-                        <textarea asp-for="Notes"
-                                  class="form-control"
-                                  rows="4"
-                                  placeholder="Enter additional case notes..."></textarea>
-
-                        <span asp-validation-for="Notes"
-                              class="text-danger small"></span>
-                    </div>
-
+                        @foreach (var court in ViewBag.Courts)
+                        {
+                            <option value="@court.Id">
+                                @court.Name
+                            </option>
+                        }
+                    </select>
                 </div>
+
+                <div class="col-md-4">
+                    <label asp-for="JudgeId"
+                           class="form-label fw-semibold">
+                        Judge
+                    </label>
+
+                    <select asp-for="JudgeId" class="form-select">
+                        <option value="">Select Judge</option>
+
+                        @foreach (var judge in ViewBag.Judges)
+                        {
+                            <option value="@judge.Id">
+                                @judge.Name
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="ProsecutorId"
+                           class="form-label fw-semibold">
+                        Prosecutor
+                    </label>
+
+                    <select asp-for="ProsecutorId" class="form-select">
+                        <option value="">Select Prosecutor</option>
+
+                        @foreach (var prosecutor in ViewBag.Prosecutors)
+                        {
+                            <option value="@prosecutor.Id">
+                                @prosecutor.Name
+                            </option>
+                        }
+                    </select>
+                </div>
+
             </div>
 
-            <hr class="my-4" />
+            <hr />
 
-            <!-- FORM ACTIONS -->
-            <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <h6 class="fw-bold text-secondary mb-3">
+                Scheduling
+            </h6>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <label asp-for="FilingDate"
+                           class="form-label fw-semibold">
+                        Filing Date
+                    </label>
+
+                    <input asp-for="FilingDate"
+                           type="date"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="NextHearingDate"
+                           class="form-label fw-semibold">
+                        Next Hearing Date
+                    </label>
+
+                    <input asp-for="NextHearingDate"
+                           type="datetime-local"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="ClosedDate"
+                           class="form-label fw-semibold">
+                        Closed Date
+                    </label>
+
+                    <input asp-for="ClosedDate"
+                           type="date"
+                           class="form-control" />
+                </div>
+
+            </div>
+
+            <hr />
+
+            <h6 class="fw-bold text-secondary mb-3">
+                Case Outcome and Additional Information
+            </h6>
+
+            <div class="mb-3">
+                <label asp-for="Outcome"
+                       class="form-label fw-semibold">
+                    Outcome
+                </label>
+
+                <input asp-for="Outcome"
+                       class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes"
+                       class="form-label fw-semibold">
+                    Notes
+                </label>
+
+                <textarea asp-for="Notes"
+                          class="form-control"
+                          rows="4"></textarea>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="IsConfidential"
+                       class="form-check-input" />
+
+                <label asp-for="IsConfidential"
+                       class="form-check-label fw-semibold">
+                    Confidential Case
+                </label>
+            </div>
+
+            <hr />
+
+            <div class="d-flex justify-content-end gap-2">
 
                 <a asp-action="Manage"
                    asp-route-originalCaseId="@ViewBag.OriginalCaseId"
-                   class="btn btn-outline-dark">
-                    <i class="bi bi-x-lg me-1"></i>
+                   class="btn btn-outline-secondary">
                     Cancel
                 </a>
 
-                <button type="submit" class="btn btn-dark px-4">
-                    <i class="bi bi-check-lg me-1"></i>
+                <button type="submit" class="btn btn-dark">
+                    <i class="bi bi-check-circle me-1"></i>
                     Save Changes
                 </button>
 
@@ -216,4 +233,4 @@
 
     </div>
 </div>
-```
+

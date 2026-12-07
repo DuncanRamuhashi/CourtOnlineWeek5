@@ -1,60 +1,33 @@
 ﻿
-using CourtOnlineWeek5.Data;
-using CourtOnlineWeek5.Generic;
+using CourtOnlineWeek5.DTOs.DashboardDTO;
+
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using System.Net.Http.Json;
 
 namespace CourtOnlineWeek5.Controllers
 {
     public class HomeController : Controller
     {
-        private CourtCaseDatabaseContext Database =>
-            HttpContext.RequestServices.GetRequiredService<CourtCaseDatabaseContext>();
+        private readonly HttpClient _httpClient;
+
+        public HomeController(IHttpClientFactory httpClientFactory)
+        {
+            _httpClient = httpClientFactory.CreateClient("CourtOnlineAPI");
+        }
 
         // GET: Home/Index
         public async Task<IActionResult> Index()
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
-            {
-                // Dashboard totals
-                ViewBag.TotalOriginalCases =
-                    await Database.OriginalCases.CountAsync();
 
-                ViewBag.TotalCourtCases =
-                    await Database.CourtCases.CountAsync();
+                // Request dashboard information from the API
+                var dashboard = await _httpClient
+                    .GetFromJsonAsync<DashboardDto>("api/Home");
 
-                ViewBag.OpenCases =
-                    await Database.CourtCases.CountAsync(c =>
-                        c.Status == "Open" ||
-                        c.Status == "In Progress" ||
-                        c.Status == "Pending");
+                if (dashboard == null)
+                    return StatusCode(500);
 
-                ViewBag.TotalDefendants =
-                    await Database.Defendants.CountAsync();
-
-                ViewBag.TotalCharges =
-                    await Database.Charges.CountAsync();
-
-                ViewBag.TotalJudges =
-                    await Database.Judges.CountAsync();
-
-                ViewBag.TotalProcecutors =
-                    await Database.Prosecutors.CountAsync();
-
-                // Upcoming hearings
-                ViewBag.UpcomingHearings =
-                    await Database.CourtCases
-                        .Where(c => c.NextHearingDate != null &&
-                                    c.NextHearingDate >= DateTime.UtcNow)
-                        .OrderBy(c => c.NextHearingDate)
-                        .Take(5)
-                        .Include(c => c.OriginalCase)
-                        .Include(c => c.Court)
-                        .ToListAsync();
-
-                return View();
-            });
+                return View(dashboard);
+       
         }
 
         // GET: Home/Privacy

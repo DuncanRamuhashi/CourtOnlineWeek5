@@ -1,190 +1,219 @@
 
-using CourtOnlineWeek5.Data;
-using CourtOnlineWeek5.Generic;
-using CourtOnlineWeek5.Models;
+using CourtOnlineWeek5.DTOs.CourtDTO;
+
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+using System.Net.Http.Json;
 
 namespace CourtOnlineWeek5.Controllers
 {
     public class CourtsController : Controller
     {
-        private CourtCaseDatabaseContext Database =>
-            HttpContext.RequestServices
-                .GetRequiredService<CourtCaseDatabaseContext>();
+        private readonly HttpClient _httpClient;
+
+        public CourtsController(IHttpClientFactory httpClientFactory)
+        {
+            _httpClient = httpClientFactory.CreateClient("CourtOnlineAPI");
+        }
+
+        // Reusable API GET method.
+        // Returns null when the API responds with 404.
+        private async Task<T?> GetApiDataAsync<T>(string url)
+        {
+            using var response = await _httpClient.GetAsync(url);
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return default;
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<T>();
+        }
 
         // GET: Courts
+        // GET: api/Courts
         public async Task<IActionResult> Index()
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
-            {
-                ViewBag.Courts = await Database.Courts
-                    .AsNoTracking()
-                    .OrderBy(c => c.Name)
-                    .ToListAsync();
+            var courts = await GetApiDataAsync<List<CourtDto>>(
+                "api/Courts")
+                ?? new List<CourtDto>();
 
-                return View();
-            });
+            courts = courts
+                .OrderBy(c => c.Name)
+                .ToList();
+
+            return View(courts);
         }
 
         // GET: Courts/Details/5
+        // GET: api/Courts/5
         public async Task<IActionResult> Details(int id)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
-            {
-                ViewBag.Court = await Database.Courts
-                    .AsNoTracking()
-                    .Include(c => c.Judges)
-                    .Include(c => c.CourtCases)
-                    .FirstOrDefaultAsync(c => c.Id == id);
+            if (id <= 0)
+                return BadRequest("Invalid court ID.");
 
-                if (ViewBag.Court == null)
-                    return NotFound();
+            var court = await GetApiDataAsync<CourtDto>(
+                $"api/Courts/{id}");
 
-                return View();
-            });
+            if (court == null)
+                return NotFound();
+
+            return View(court);
         }
 
         // GET: Courts/Create
         public IActionResult Create()
         {
-            return View();
+            return View(new CreateCourtDto());
         }
 
         // POST: Courts/Create
+        // POST: api/Courts
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Court court)
+        public async Task<IActionResult> Create(CreateCourtDto court)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
+            if (ModelState.IsValid)
             {
-                if (ModelState.IsValid)
+                using var response = await _httpClient.PostAsJsonAsync(
+                    "api/Courts",
+                    court);
+
+                if (response.IsSuccessStatusCode)
                 {
-                    court.CreatedAt = DateTime.UtcNow;
-
-                    Database.Courts.Add(court);
-
-                    await Database.SaveChangesAsync();
-
-                    TempData["Success"] =
-                        "Court created successfully.";
+                    TempData["Success"] = "Court created successfully.";
 
                     return RedirectToAction(nameof(Index));
                 }
 
-                return View(court);
-            });
+                var error = await response.Content.ReadAsStringAsync();
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    string.IsNullOrWhiteSpace(error)
+                        ? "Unable to create the court."
+                        : error);
+            }
+
+            return View(court);
         }
 
         // GET: Courts/Edit/5
+        // GET: api/Courts/5/edit
         public async Task<IActionResult> Edit(int id)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
+            if (id <= 0)
+                return BadRequest("Invalid court ID.");
+
+            var court = await GetApiDataAsync<CourtDto>(
+                $"api/Courts/{id}/edit");
+
+            if (court == null)
+                return NotFound();
+
+            var updateDto = new UpdateCourtDto
             {
-                var court = await Database.Courts
-                    .FindAsync(id);
+                Name = court.Name,
+                Location = court.Location,
+                CourtCode = court.CourtCode,
+                CourtLevel = court.CourtLevel,
+                Province = court.Province,
+                Phone = court.Phone,
+                Email = court.Email,
+                Address = court.Address,
+                IsActive = court.IsActive
+            };
 
-                if (court == null)
-                    return NotFound();
-
-                return View(court);
-            });
+            return View(updateDto);
         }
 
         // POST: Courts/Edit/5
+        // PUT: api/Courts/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Court court)
+        public async Task<IActionResult> Edit(
+            int id,
+            UpdateCourtDto court)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
+            if (id <= 0)
+                return BadRequest("Invalid court ID.");
+
+            if (ModelState.IsValid)
             {
-                if (id != court.Id)
-                    return BadRequest();
+                using var response = await _httpClient.PutAsJsonAsync(
+                    $"api/Courts/{id}",
+                    court);
 
-                if (ModelState.IsValid)
+                if (response.IsSuccessStatusCode)
                 {
-                    var existing = await Database.Courts
-                        .FindAsync(id);
-
-                    if (existing == null)
-                        return NotFound();
-
-                    existing.Name = court.Name;
-                    existing.Location = court.Location;
-                    existing.CourtCode = court.CourtCode;
-                    existing.CourtLevel = court.CourtLevel;
-                    existing.Province = court.Province;
-                    existing.Phone = court.Phone;
-                    existing.Email = court.Email;
-                    existing.Address = court.Address;
-                    existing.IsActive = court.IsActive;
-
-                    await Database.SaveChangesAsync();
-
-                    TempData["Success"] =
-                        "Court updated successfully.";
+                    TempData["Success"] = "Court updated successfully.";
 
                     return RedirectToAction(nameof(Index));
                 }
 
-                return View(court);
-            });
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                    return NotFound();
+
+                var error = await response.Content.ReadAsStringAsync();
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    string.IsNullOrWhiteSpace(error)
+                        ? "Unable to update the court."
+                        : error);
+            }
+
+            return View(court);
         }
 
         // GET: Courts/Delete/5
+        // GET: api/Courts/5/delete
         public async Task<IActionResult> Delete(int id)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
-            {
-                ViewBag.Court = await Database.Courts
-                    .AsNoTracking()
-                    .Include(c => c.Judges)
-                    .Include(c => c.CourtCases)
-                    .FirstOrDefaultAsync(c => c.Id == id);
+            if (id <= 0)
+                return BadRequest("Invalid court ID.");
 
-                if (ViewBag.Court == null)
-                    return NotFound();
+            var court = await GetApiDataAsync<CourtDto>(
+                $"api/Courts/{id}/delete");
 
-                return View();
-            });
+            if (court == null)
+                return NotFound();
+
+            ViewBag.Court = court;
+
+            return View();
         }
 
         // POST: Courts/Delete/5
+        // DELETE: api/Courts/5
         [HttpPost]
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
+            if (id <= 0)
+                return BadRequest("Invalid court ID.");
+
+            using var response = await _httpClient.DeleteAsync(
+                $"api/Courts/{id}");
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return NotFound();
+
+            if (!response.IsSuccessStatusCode)
             {
-                var court = await Database.Courts
-                    .Include(c => c.Judges)
-                    .Include(c => c.CourtCases)
-                    .FirstOrDefaultAsync(c => c.Id == id);
+                var error = await response.Content.ReadAsStringAsync();
 
-                if (court == null)
-                    return NotFound();
-
-                // Prevent deletion when relationships exist.
-                if (court.Judges.Any() ||
-                    court.CourtCases.Any())
-                {
-                    TempData["Error"] =
-                        "Cannot delete a court that has assigned judges or court cases. Deactivate it instead.";
-
-                    return RedirectToAction(nameof(Index));
-                }
-
-                Database.Courts.Remove(court);
-
-                await Database.SaveChangesAsync();
-
-                TempData["Success"] =
-                    "Court deleted successfully.";
+                TempData["Error"] = string.IsNullOrWhiteSpace(error)
+                    ? "Cannot delete this court. Check whether judges or court cases are assigned."
+                    : error;
 
                 return RedirectToAction(nameof(Index));
-            });
+            }
+
+            TempData["Success"] = "Court deleted successfully.";
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

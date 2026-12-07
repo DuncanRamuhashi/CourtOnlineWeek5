@@ -1,5 +1,4 @@
-﻿
-@model CourtOnlineWeek5.Models.OriginalCase
+@model CourtOnlineWeek5.DTOs.OriginalCaseDTO.CreateOriginalCaseDto
 
 @{
     ViewData["Title"] = "Register Original Case";
@@ -13,8 +12,8 @@
 
 <div class="card border-0 shadow-sm">
 
-    <div class="card-header bg-black text-white py-3">
-        <h4 class="mb-0 text-white">
+    <div class="card-header bg-dark text-white py-3">
+        <h4 class="mb-0">
             <i class="bi bi-folder-plus me-2"></i>
             Register Original Case
         </h4>
@@ -33,12 +32,12 @@
 
                 <div class="col-md-6">
                     <label asp-for="CaseNumber" class="form-label">
-                        Case Number *
+                        Case Number
                     </label>
 
                     <input asp-for="CaseNumber"
                            class="form-control"
-                           placeholder="e.g. 2024/JHB/00123" />
+                           placeholder="Enter case number" />
 
                     <span asp-validation-for="CaseNumber"
                           class="text-danger"></span>
@@ -46,12 +45,12 @@
 
                 <div class="col-md-6">
                     <label asp-for="Name" class="form-label">
-                        Case Name *
+                        Case Name
                     </label>
 
                     <input asp-for="Name"
                            class="form-control"
-                           placeholder="e.g. State v. Thabo Mokoena" />
+                           placeholder="Enter case name" />
 
                     <span asp-validation-for="Name"
                           class="text-danger"></span>
@@ -59,13 +58,12 @@
 
                 <div class="col-md-4">
                     <label asp-for="Date" class="form-label">
-                        Date Opened *
+                        Date Opened
                     </label>
 
                     <input asp-for="Date"
                            type="date"
-                           class="form-control"
-                           value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                           class="form-control" />
 
                     <span asp-validation-for="Date"
                           class="text-danger"></span>
@@ -78,11 +76,14 @@
 
                     <select asp-for="CaseType" class="form-select">
                         <option value="">Select type</option>
-                        <option>Criminal</option>
-                        <option>Civil</option>
-                        <option>Family</option>
-                        <option>Commercial</option>
+                        <option value="Criminal">Criminal</option>
+                        <option value="Civil">Civil</option>
+                        <option value="Family">Family</option>
+                        <option value="Commercial">Commercial</option>
                     </select>
+
+                    <span asp-validation-for="CaseType"
+                          class="text-danger"></span>
                 </div>
 
                 <div class="col-md-4">
@@ -91,11 +92,15 @@
                     </label>
 
                     <select asp-for="Priority" class="form-select">
-                        <option>Low</option>
-                        <option selected>Normal</option>
-                        <option>High</option>
-                        <option>Urgent</option>
+                        <option value="">Select priority</option>
+                        <option value="Low">Low</option>
+                        <option value="Normal">Normal</option>
+                        <option value="High">High</option>
+                        <option value="Urgent">Urgent</option>
                     </select>
+
+                    <span asp-validation-for="Priority"
+                          class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6">
@@ -106,17 +111,23 @@
                     <input asp-for="ReportedBy"
                            class="form-control"
                            placeholder="Enter reporting person's name" />
+
+                    <span asp-validation-for="ReportedBy"
+                          class="text-danger"></span>
                 </div>
 
                 <div class="col-12">
                     <label asp-for="Description" class="form-label">
-                        Case Description
+                        Description
                     </label>
 
                     <textarea asp-for="Description"
                               class="form-control"
                               rows="4"
-                              placeholder="Enter case details..."></textarea>
+                              placeholder="Enter case description"></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
                 </div>
 
             </div>
@@ -130,7 +141,8 @@
                     Register Case
                 </button>
 
-                <a asp-action="Index" class="btn btn-outline-secondary">
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
                     Cancel
                 </a>
 
@@ -140,4 +152,3 @@
 
     </div>
 </div>
-```

@@ -1,15 +1,14 @@
-@model CourtOnlineWeek5.Models.Charge
+@model CourtOnlineWeek5.DTOs.ChargeDTO.ChargeDto
 
 @{
     ViewData["Title"] = "Delete Charge";
 }
 
 <div class="mb-4">
-    <a asp-controller="CourtCases"
-       asp-action="Manage"
-       asp-route-originalCaseId="@Model.CourtCase?.OriginalCaseId"
+    <a asp-controller="Charges"
+       asp-action="Index"
        class="btn btn-outline-dark btn-sm">
-        <i class="bi bi-arrow-left me-1"></i> Back to Court Case
+        <i class="bi bi-arrow-left me-1"></i> Back to Charges
     </a>
 </div>
 
@@ -33,7 +32,8 @@
                 <div>
                     <strong>Warning: Permanent Action</strong>
                     <div class="small">
-                        Are you sure you want to delete this charge? This action cannot be undone.
+                        Are you sure you want to delete this charge?
+                        This action cannot be undone.
                     </div>
                 </div>
             </div>
@@ -58,19 +58,12 @@
 
                 <dt class="col-sm-3 text-secondary">Plea</dt>
                 <dd class="col-sm-9">
-                    <span class="badge bg-dark">
-                        @(Model.Plea ?? "Not entered")
-                    </span>
+                    @(Model.Plea ?? "Not entered")
                 </dd>
 
                 <dt class="col-sm-3 text-secondary">Severity</dt>
                 <dd class="col-sm-9">
                     @(Model.Severity ?? "Not specified")
-                </dd>
-
-                <dt class="col-sm-3 text-secondary">Original Case</dt>
-                <dd class="col-sm-9">
-                    @(Model.CourtCase?.OriginalCase?.Name ?? "—")
                 </dd>
 
             </dl>
@@ -95,9 +88,8 @@
                     <i class="bi bi-trash3 me-1"></i> Delete Charge
                 </button>
 
-                <a asp-controller="CourtCases"
-                   asp-action="Manage"
-                   asp-route-originalCaseId="@Model.CourtCase?.OriginalCaseId"
+                <a asp-controller="Charges"
+                   asp-action="Index"
                    class="btn btn-outline-dark px-4">
                     Cancel
                 </a>
@@ -105,6 +97,6 @@
             </form>
 
         </div>
-
     </div>
 </div>
+

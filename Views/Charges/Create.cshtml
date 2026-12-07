@@ -2,10 +2,8 @@
 
 @{
     ViewData["Title"] = "Add Charge";
-
-    var courtCase = ViewBag.CourtCase as CourtOnlineWeek5.Models.CourtCase;
+    var courtCase = ViewBag.CourtCase;
 }
-
 
 <div class="mb-4">
     <a asp-controller="CourtCases"
@@ -31,15 +29,10 @@
     <div class="card-body p-4">
 
         <div class="alert bg-light border-start border-4 border-dark rounded-2 mb-4">
-            <div class="d-flex align-items-center">
-                <i class="bi bi-briefcase fs-4 me-3 text-dark"></i>
-                <div>
-                    <small class="text-muted d-block">Court Case</small>
-                    <strong>@courtCase?.OriginalCase?.Name</strong>
-                    <div class="small text-muted">
-                        Case Number: @courtCase?.CaseNumber
-                    </div>
-                </div>
+            <small class="text-muted d-block">Court Case</small>
+            <strong>@courtCase?.OriginalCase?.Name</strong>
+            <div class="small text-muted">
+                Case Number: @courtCase?.CaseNumber
             </div>
         </div>
 
@@ -76,9 +69,7 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label asp-for="Statute" class="form-label fw-semibold">
-                        Statute
-                    </label>
+                    <label asp-for="Statute" class="form-label fw-semibold">Statute</label>
                     <input asp-for="Statute" class="form-control"
                            placeholder="e.g. Criminal Procedure Act" />
                     <span asp-validation-for="Statute" class="text-danger"></span>
@@ -95,9 +86,7 @@
                 </div>
 
                 <div class="col-md-3">
-                    <label asp-for="Severity" class="form-label fw-semibold">
-                        Severity
-                    </label>
+                    <label asp-for="Severity" class="form-label fw-semibold">Severity</label>
                     <select asp-for="Severity" class="form-select">
                         <option value="">Select</option>
                         <option value="Petty">Petty</option>
@@ -137,8 +126,6 @@
             </div>
 
         </form>
-
     </div>
 </div>
-
 

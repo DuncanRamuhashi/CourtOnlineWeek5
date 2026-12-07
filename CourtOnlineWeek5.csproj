@@ -7,15 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Data\" />
-    <Folder Include="Models\" />
     <Folder Include="wwwroot\lib\bootstrap\" />
   </ItemGroup>
 
   <ItemGroup>
+    <None Include=".github\upgrades\scenarios\dotnet-version-upgrade\final-report.md" />
     <None Include=".github\upgrades\scenarios\dotnet-version-upgrade\plan.md" />
     <None Include=".github\upgrades\scenarios\dotnet-version-upgrade\scenario-instructions.md" />
     <None Include=".github\upgrades\scenarios\dotnet-version-upgrade\tasks.md" />
+    <None Include=".github\upgrades\scenarios\dotnet-version-upgrade\tasks\01-web-runtime-and-views\progress-details.md" />
+    <None Include=".github\upgrades\scenarios\dotnet-version-upgrade\tasks\02-full-validation\progress-details.md" />
   </ItemGroup>
 
   <ItemGroup>

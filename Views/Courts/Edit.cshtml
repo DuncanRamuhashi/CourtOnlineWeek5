@@ -1,4 +1,5 @@
-@model CourtOnlineWeek5.Models.Court
+
+@model CourtOnlineWeek5.DTOs.CourtDTO.UpdateCourtDto
 
 @{
     ViewData["Title"] = "Edit Court";
@@ -6,7 +7,6 @@
 
 <div class="container-fluid py-3">
 
-    <!-- Page Header -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <h3 class="fw-bold text-dark mb-1">
@@ -22,7 +22,6 @@
         </a>
     </div>
 
-    <!-- Edit Form -->
     <div class="card border-0 shadow-sm">
 
         <div class="card-header bg-dark text-white py-3">
@@ -36,13 +35,10 @@
             <form asp-action="Edit" method="post">
                 @Html.AntiForgeryToken()
 
-                <input type="hidden" asp-for="Id" />
-
                 <div asp-validation-summary="ModelOnly"
                      class="alert alert-danger mb-4"
                      role="alert"></div>
 
-                <!-- Basic Information -->
                 <div class="mb-4">
 
                     <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
@@ -53,12 +49,13 @@
 
                         <div class="col-12 col-md-8">
                             <label asp-for="Name" class="form-label fw-semibold">
-                                Court Name <span class="text-danger">*</span>
+                                Court Name
                             </label>
                             <input asp-for="Name"
                                    class="form-control"
                                    placeholder="Enter court name" />
-                            <span asp-validation-for="Name" class="text-danger small"></span>
+                            <span asp-validation-for="Name"
+                                  class="text-danger small"></span>
                         </div>
 
                         <div class="col-12 col-md-4">
@@ -66,8 +63,9 @@
                                 Court Code
                             </label>
                             <input asp-for="CourtCode"
-                                   class="form-control"
-                                   placeholder="e.g. JHB-HC" />
+                                   class="form-control" />
+                            <span asp-validation-for="CourtCode"
+                                  class="text-danger small"></span>
                         </div>
 
                         <div class="col-12 col-md-4">
@@ -76,20 +74,22 @@
                             </label>
                             <select asp-for="CourtLevel" class="form-select">
                                 <option value="">Select Court Level</option>
-                                <option>High Court</option>
-                                <option>Magistrate Court</option>
-                                <option>Regional Court</option>
+                                <option value="High Court">High Court</option>
+                                <option value="Magistrate Court">Magistrate Court</option>
+                                <option value="Regional Court">Regional Court</option>
                             </select>
+                            <span asp-validation-for="CourtLevel"
+                                  class="text-danger small"></span>
                         </div>
 
                         <div class="col-12 col-md-4">
                             <label asp-for="Location" class="form-label fw-semibold">
-                                Location <span class="text-danger">*</span>
+                                Location
                             </label>
                             <input asp-for="Location"
-                                   class="form-control"
-                                   placeholder="Enter city or town" />
-                            <span asp-validation-for="Location" class="text-danger small"></span>
+                                   class="form-control" />
+                            <span asp-validation-for="Location"
+                                  class="text-danger small"></span>
                         </div>
 
                         <div class="col-12 col-md-4">
@@ -97,14 +97,14 @@
                                 Province
                             </label>
                             <input asp-for="Province"
-                                   class="form-control"
-                                   placeholder="Enter province" />
+                                   class="form-control" />
+                            <span asp-validation-for="Province"
+                                  class="text-danger small"></span>
                         </div>
 
                     </div>
                 </div>
 
-                <!-- Contact Information -->
                 <div class="mb-4">
 
                     <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
@@ -118,8 +118,9 @@
                                 Phone Number
                             </label>
                             <input asp-for="Phone"
-                                   class="form-control"
-                                   placeholder="Enter phone number" />
+                                   class="form-control" />
+                            <span asp-validation-for="Phone"
+                                  class="text-danger small"></span>
                         </div>
 
                         <div class="col-12 col-md-6">
@@ -127,8 +128,9 @@
                                 Email Address
                             </label>
                             <input asp-for="Email"
-                                   class="form-control"
-                                   placeholder="Enter email address" />
+                                   class="form-control" />
+                            <span asp-validation-for="Email"
+                                  class="text-danger small"></span>
                         </div>
 
                         <div class="col-12">
@@ -136,14 +138,14 @@
                                 Physical Address
                             </label>
                             <input asp-for="Address"
-                                   class="form-control"
-                                   placeholder="Enter full physical address" />
+                                   class="form-control" />
+                            <span asp-validation-for="Address"
+                                  class="text-danger small"></span>
                         </div>
 
                     </div>
                 </div>
 
-                <!-- Court Status -->
                 <div class="mb-4">
 
                     <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
@@ -152,23 +154,22 @@
 
                     <div class="border rounded-3 p-3">
                         <div class="form-check form-switch">
-                            <input asp-for="IsActive" class="form-check-input" />
-                            <label asp-for="IsActive" class="form-check-label fw-semibold">
+                            <input asp-for="IsActive"
+                                   class="form-check-input" />
+                            <label asp-for="IsActive"
+                                   class="form-check-label fw-semibold">
                                 Active Court
                             </label>
-                            <div class="form-text">
-                                Enable or disable this court in the system.
-                            </div>
                         </div>
                     </div>
 
                 </div>
 
-                <!-- Form Actions -->
                 <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 border-top pt-4">
 
-                    <a asp-action="Index" class="btn btn-outline-secondary px-4">
-                        <i class="bi bi-x-circle me-2"></i>Cancel
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary px-4">
+                        Cancel
                     </a>
 
                     <button type="submit" class="btn btn-dark px-4">
@@ -178,6 +179,8 @@
                 </div>
 
             </form>
+
         </div>
     </div>
 </div>
+

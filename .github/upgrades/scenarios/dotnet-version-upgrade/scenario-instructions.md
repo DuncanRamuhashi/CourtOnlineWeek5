@@ -5,6 +5,9 @@
 - **Target Framework**: net10.0 (preserve; do not move to .NET 11 Preview)
 - **Primary Goal**: Diagnose the generic request-processing error, restore view rendering, and modernize the application safely.
 
+### Technical Preferences
+- **Data access modernization**: Replace direct database access with API calls for the CourtOnlineWeek5 project; include this scope in the resumed modernization workflow.
+
 ## Source Control
 - **Source Branch**: master
 - **Working Branch**: upgrade-dotnet-10

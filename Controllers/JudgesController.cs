@@ -1,210 +1,262 @@
 
-using CourtOnlineWeek5.Data;
-using CourtOnlineWeek5.Generic;
-using CourtOnlineWeek5.Models;
+using CourtOnlineWeek5.DTOs.JudgeDTO;
+using CourtOnlineWeek5.DTOs.CourtDTO;
+
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+using System.Net.Http.Json;
 
 namespace CourtOnlineWeek5.Controllers
 {
     public class JudgesController : Controller
     {
-        private CourtCaseDatabaseContext Database =>
-            HttpContext.RequestServices.GetRequiredService<CourtCaseDatabaseContext>();
+        private readonly HttpClient _httpClient;
+
+        public JudgesController(IHttpClientFactory httpClientFactory)
+        {
+            _httpClient = httpClientFactory.CreateClient("CourtOnlineAPI");
+        }
+
+        private const string JudgeApiUrl = "api/JudgeService";
+        private const string CourtApiUrl = "api/Courts";
 
         // GET: Judges
         public async Task<IActionResult> Index()
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
-            {
-                ViewBag.Judges = await Database.Judges
-                    .Include(j => j.Court)
-                    .AsNoTracking()
-                    .OrderBy(j => j.Name)
-                    .ToListAsync();
+            var judges = await _httpClient
+                .GetFromJsonAsync<List<JudgeDto>>(JudgeApiUrl)
+                ?? new List<JudgeDto>();
 
-                return View();
-            });
+            judges = judges
+                .OrderBy(j => j.Name)
+                .ToList();
+
+            return View(judges);
         }
 
         // GET: Judges/Details/{id}
         public async Task<IActionResult> Details(string id)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
-            {
-                if (string.IsNullOrWhiteSpace(id))
-                    return BadRequest();
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest();
 
-                ViewBag.Judge = await Database.Judges
-                    .AsNoTracking()
-                    .Include(j => j.Court)
-                    .Include(j => j.CourtCases)
-                    .FirstOrDefaultAsync(j => j.Id == id);
+            var response = await _httpClient.GetAsync(
+                $"{JudgeApiUrl}/{Uri.EscapeDataString(id)}");
 
-                if (ViewBag.Judge == null)
-                    return NotFound();
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return NotFound();
 
-                return View();
-            });
+            response.EnsureSuccessStatusCode();
+
+            var judge = await response.Content
+                .ReadFromJsonAsync<JudgeDto>();
+
+            if (judge == null)
+                return NotFound();
+
+            return View(judge);
         }
 
         // GET: Judges/Create
         public async Task<IActionResult> Create()
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
-            {
-                ViewBag.Courts = await Database.Courts
-                    .Where(c => c.IsActive)
-                    .ToListAsync();
+            await LoadCourts();
 
-                return View();
-            });
+            return View(new CreateJudgeDto());
         }
 
         // POST: Judges/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Judge judge)
+        public async Task<IActionResult> Create(CreateJudgeDto judge)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
+            if (ModelState.IsValid)
             {
-                if (await Database.Judges.AnyAsync(j => j.Id == judge.Id))
+                var response = await _httpClient.PostAsJsonAsync(
+                    JudgeApiUrl,
+                    judge);
+
+                if (response.IsSuccessStatusCode)
                 {
-                    ModelState.AddModelError("Id", "This Judge ID already exists.");
-                }
-
-                if (ModelState.IsValid)
-                {
-                    Database.Judges.Add(judge);
-
-                    await Database.SaveChangesAsync();
-
-                    TempData["Success"] = "Judge registered successfully.";
+                    TempData["Success"] =
+                        "Judge registered successfully.";
 
                     return RedirectToAction(nameof(Index));
                 }
 
-                ViewBag.Courts = await Database.Courts
-                    .Where(c => c.IsActive)
-                    .ToListAsync();
+                if (response.StatusCode == HttpStatusCode.Conflict)
+                {
+                    ModelState.AddModelError(
+                        nameof(judge.Id),
+                        "This Judge ID already exists.");
+                }
+                else
+                {
+                    var error = await response.Content.ReadAsStringAsync();
 
-                return View(judge);
-            });
+                    ModelState.AddModelError(
+                        string.Empty,
+                        string.IsNullOrWhiteSpace(error)
+                            ? "Unable to create judge. Check that the selected court exists."
+                            : error);
+                }
+            }
+
+            await LoadCourts();
+
+            return View(judge);
         }
 
         // GET: Judges/Edit/{id}
         public async Task<IActionResult> Edit(string id)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest();
+
+            var response = await _httpClient.GetAsync(
+                $"{JudgeApiUrl}/{Uri.EscapeDataString(id)}");
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return NotFound();
+
+            response.EnsureSuccessStatusCode();
+
+            var judge = await response.Content
+                .ReadFromJsonAsync<JudgeDto>();
+
+            if (judge == null)
+                return NotFound();
+
+            var updateDto = new UpdateJudgeDto
             {
-                if (string.IsNullOrWhiteSpace(id))
-                    return BadRequest();
+                Id = judge.Id,
+                Name = judge.Name,
+                Title = judge.Title,
+                CourtId = judge.CourtId,
+                Email = judge.Email,
+                Phone = judge.Phone,
+                AppointmentDate = judge.AppointmentDate,
+                IsActive = judge.IsActive
+            };
 
-                var judge = await Database.Judges.FindAsync(id);
+            await LoadCourts();
 
-                if (judge == null)
-                    return NotFound();
-
-                ViewBag.Courts = await Database.Courts
-                    .Where(c => c.IsActive)
-                    .ToListAsync();
-
-                return View(judge);
-            });
+            return View(updateDto);
         }
 
         // POST: Judges/Edit/{id}
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(string id, Judge judge)
+        public async Task<IActionResult> Edit(
+            string id,
+            UpdateJudgeDto judge)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest();
+
+            if (id != judge.Id)
+                return BadRequest();
+
+            if (ModelState.IsValid)
             {
-                if (id != judge.Id)
-                    return BadRequest();
+                var response = await _httpClient.PutAsJsonAsync(
+                    $"{JudgeApiUrl}/{Uri.EscapeDataString(id)}",
+                    judge);
 
-                if (ModelState.IsValid)
+                if (response.IsSuccessStatusCode)
                 {
-                    var existing = await Database.Judges.FindAsync(id);
-
-                    if (existing == null)
-                        return NotFound();
-
-                    existing.Name = judge.Name;
-                    existing.Title = judge.Title;
-                    existing.CourtId = judge.CourtId;
-                    existing.Email = judge.Email;
-                    existing.Phone = judge.Phone;
-                    existing.AppointmentDate = judge.AppointmentDate;
-                    existing.IsActive = judge.IsActive;
-
-                    await Database.SaveChangesAsync();
-
-                    TempData["Success"] = "Judge updated successfully.";
+                    TempData["Success"] =
+                        "Judge updated successfully.";
 
                     return RedirectToAction(nameof(Index));
                 }
 
-                ViewBag.Courts = await Database.Courts
-                    .Where(c => c.IsActive)
-                    .ToListAsync();
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                    return NotFound();
 
-                return View(judge);
-            });
+                var error = await response.Content.ReadAsStringAsync();
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    string.IsNullOrWhiteSpace(error)
+                        ? "Unable to update judge. Check the selected court."
+                        : error);
+            }
+
+            await LoadCourts();
+
+            return View(judge);
         }
 
         // GET: Judges/Delete/{id}
         public async Task<IActionResult> Delete(string id)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
-            {
-                if (string.IsNullOrWhiteSpace(id))
-                    return BadRequest();
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest();
 
-                ViewBag.Judge = await Database.Judges
-                    .AsNoTracking()
-                    .Include(j => j.Court)
-                    .Include(j => j.CourtCases)
-                    .FirstOrDefaultAsync(j => j.Id == id);
+            var response = await _httpClient.GetAsync(
+                $"{JudgeApiUrl}/{Uri.EscapeDataString(id)}");
 
-                if (ViewBag.Judge == null)
-                    return NotFound();
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return NotFound();
 
-                return View();
-            });
+            response.EnsureSuccessStatusCode();
+
+            var judge = await response.Content
+                .ReadFromJsonAsync<JudgeDto>();
+
+            if (judge == null)
+                return NotFound();
+
+            return View(judge);
         }
 
         // POST: Judges/Delete/{id}
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
+        [ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(string id)
         {
-            return await ErrorHandler.ExecuteAsync(async () =>
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest();
+
+            var response = await _httpClient.DeleteAsync(
+                $"{JudgeApiUrl}/{Uri.EscapeDataString(id)}");
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return NotFound();
+
+            if (response.StatusCode == HttpStatusCode.Conflict)
             {
-                var judge = await Database.Judges
-                    .Include(j => j.CourtCases)
-                    .FirstOrDefaultAsync(j => j.Id == id);
-
-                if (judge == null)
-                    return NotFound();
-
-                if (judge.CourtCases.Any())
-                {
-                    TempData["Error"] =
-                        "Cannot delete a judge assigned to court cases. Deactivate instead.";
-
-                    return RedirectToAction(nameof(Index));
-                }
-
-                Database.Judges.Remove(judge);
-
-                await Database.SaveChangesAsync();
-
-                TempData["Success"] = "Judge deleted successfully.";
+                TempData["Error"] =
+                    "Cannot delete a judge assigned to court cases. Deactivate instead.";
 
                 return RedirectToAction(nameof(Index));
-            });
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                TempData["Error"] = "Unable to delete judge.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            TempData["Success"] = "Judge deleted successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Load active courts for the Create and Edit dropdowns
+        private async Task LoadCourts()
+        {
+            var courts = await _httpClient
+                .GetFromJsonAsync<List<CourtDto>>(CourtApiUrl)
+                ?? new List<CourtDto>();
+
+            ViewBag.Courts = courts
+                .Where(c => c.IsActive == true)
+                .OrderBy(c => c.Name)
+                .ToList();
         }
     }
 }
